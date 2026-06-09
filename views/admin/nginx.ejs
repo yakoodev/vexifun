@@ -1,0 +1,80 @@
+<%- include('partials/header') %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Nginx / SSL</h2>
+      <p class="muted">Server actions: <strong><%= actionsEnabled ? 'включены' : 'выключены' %></strong>. Для реального применения поставь <code>ALLOW_SERVER_ACTIONS=1</code> на VPS.</p>
+    </div>
+    <form method="post" action="<%= adminUrl('/nginx/reload') %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="ghost">Reload nginx</button>
+    </form>
+  </div>
+  <form method="post" action="<%= adminUrl('/nginx/save') %>" class="grid-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Domain<input name="domain" placeholder="vexifun.fun" required></label>
+    <label>Upstream port<input name="upstream_port" type="number" value="3000" required></label>
+    <label>SSL mode
+      <select name="ssl_mode">
+        <option value="http">HTTP only / first setup</option>
+        <option value="http-cert">HTTP challenge cert</option>
+        <option value="wildcard-dns">Wildcard DNS cert</option>
+      </select>
+    </label>
+    <label class="check"><input name="enabled" type="checkbox" checked> Включено</label>
+    <button class="primary">Добавить site</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Sites</h2>
+  <table>
+    <thead><tr><th>Domain</th><th>Port</th><th>SSL</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% sites.forEach(site => { %>
+        <tr>
+          <td><code><%= site.domain %></code></td>
+          <td><%= site.upstream_port %></td>
+          <td><%= site.ssl_mode %></td>
+          <td class="status-cell"><%= site.status_message || '—' %></td>
+          <td class="row-actions wrap">
+            <a class="ghost" href="<%= adminUrl('/nginx') %>?preview=<%= site.id %>">Preview</a>
+            <form method="post" action="<%= adminUrl('/nginx/apply') %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= site.id %>">
+              <button class="ghost">Apply config</button>
+            </form>
+            <form method="post" action="<%= adminUrl('/nginx/cert-http') %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= site.id %>">
+              <input type="hidden" name="email" value="<%= email %>">
+              <button class="ghost">Cert HTTP</button>
+            </form>
+            <form method="post" action="<%= adminUrl('/nginx/cert-wildcard') %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="id" value="<%= site.id %>">
+              <input type="hidden" name="email" value="<%= email %>">
+              <button class="ghost">Cert wildcard</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<% if (previewSite) { %>
+<section class="panel">
+  <h2>Preview: <%= previewSite.domain %></h2>
+  <textarea rows="28" class="mono" readonly><%= previewConfig %></textarea>
+</section>
+<% } %>
+
+<section class="panel">
+  <h2>Логи задач</h2>
+  <% if (!logs.length) { %><p class="muted">Пока пусто.</p><% } %>
+  <% logs.forEach(log => { %>
+    <details class="log"><summary><%= log.created_at %> · <%= log.action %> · <%= log.ok ? 'OK' : 'FAIL' %></summary><pre><%= log.output %></pre></details>
+  <% }) %>
+</section>
+<%- include('partials/footer') %>

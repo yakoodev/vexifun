@@ -1,0 +1,124 @@
+<%- include('partials/header') %>
+<% const editing = Boolean(selected); const selectedTarget = selected ? `${selected.auto_open_referral_code || ''}||${selected.auto_open_button_code || ''}` : ''; %>
+<section class="panel landing-editor-panel page-builder-panel">
+  <div class="panel-head">
+    <div>
+      <h2><%= editing ? 'Редактировать страницу входа' : 'Новая страница входа' %></h2>
+      <p class="muted">Страница для поддомена: можно показать карточки и опционально попытаться открыть нужную кнопку.</p>
+    </div>
+    <button type="button" class="ghost small" data-toggle-preview>Шире preview</button>
+  </div>
+
+  <form id="pageForm" method="post" action="<%= adminUrl('/pages/save') %>" class="builder-grid landing-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="id" value="<%= selected ? selected.id : '' %>">
+
+    <div class="builder-editor">
+      <div class="form-section">
+        <div class="form-section-head">
+          <span class="step-dot">1</span>
+          <div><h3>Адрес</h3><p class="muted">Короткое имя до точки.</p></div>
+        </div>
+        <div class="grid-form compact two-cols">
+          <label>Адрес
+            <div class="domain-input"><input name="subdomain" value="<%= selected ? selected.subdomain : 'vpn' %>" placeholder="vpn" required><span>.<%= appSettings.baseDomain %></span></div>
+          </label>
+          <label>Title<input name="title" value="<%= selected ? selected.title : 'VPN — VexiFun' %>" required></label>
+          <label class="wide">SEO description<input name="meta_description" value="<%= selected ? selected.meta_description : '' %>" placeholder="Короткое описание"></label>
+          <label class="check premium-check"><input name="enabled" type="checkbox" <%= !selected || selected.enabled ? 'checked' : '' %>> Включено</label>
+          <label class="check premium-check"><input name="show_links" type="checkbox" <%= !selected || selected.show_links ? 'checked' : '' %>> Показывать карточки</label>
+        </div>
+      </div>
+
+      <div class="form-section auto-open-section">
+        <div class="form-section-head">
+          <span class="step-dot">2</span>
+          <div><h3>Автооткрытие</h3><p class="muted">На реальной странице попробует открыть выбранную кнопку. В preview автооткрытие не запускается.</p></div>
+        </div>
+        <div class="grid-form compact two-cols">
+          <label class="check premium-check"><input name="auto_open_enabled" type="checkbox" <%= selected && selected.auto_open_enabled ? 'checked' : '' %>> Включить</label>
+          <label>Что открывать
+            <select name="auto_open_target">
+              <option value="">Не выбрано</option>
+              <% links.forEach(link => { %>
+                <option value="<%= link.code %>||" <%= selectedTarget === `${link.code}||` ? 'selected' : '' %>><%= link.title %> · URL по умолчанию</option>
+                <% (link.buttons || []).forEach(button => { %>
+                  <option value="<%= link.code %>||<%= button.code %>" <%= selectedTarget === `${link.code}||${button.code}` ? 'selected' : '' %>><%= link.title %> · <%= button.label %></option>
+                <% }) %>
+              <% }) %>
+            </select>
+          </label>
+          <label>Задержка, мс<input name="auto_open_delay_ms" type="number" min="0" max="5000" value="<%= selected ? selected.auto_open_delay_ms : 380 %>"></label>
+          <label class="check premium-check"><input name="auto_open_new_tab" type="checkbox" <%= selected && selected.auto_open_new_tab ? 'checked' : '' %>> Пробовать новую вкладку</label>
+        </div>
+      </div>
+
+      <details class="soft-details" <%= selected && (selected.content_html || selected.custom_css || selected.custom_js) ? 'open' : '' %>>
+        <summary>Контент и код</summary>
+        <label>HTML над карточками
+          <textarea name="content_html" rows="7" spellcheck="false" class="mono mini-code-area" placeholder="Можно оставить пустым"><%= selected ? selected.content_html : '' %></textarea>
+        </label>
+        <div class="grid-form compact two-cols">
+          <label>Content JSON
+            <textarea name="content_json" rows="6" spellcheck="false" class="mono mini-code-area"><%= selected ? selected.content_json : '{\n  "layout": "links",\n  "animation": "rise"\n}' %></textarea>
+          </label>
+          <label>Custom JS
+            <textarea name="custom_js" rows="6" spellcheck="false" class="mono mini-code-area"><%= selected ? selected.custom_js : '' %></textarea>
+          </label>
+          <label class="wide">Custom CSS<textarea name="custom_css" rows="7" spellcheck="false" class="mono mini-code-area"><%= selected ? selected.custom_css : '' %></textarea></label>
+        </div>
+      </details>
+
+      <div class="actions sticky-actions">
+        <button class="primary" type="submit">Сохранить</button>
+        <button class="ghost" type="submit" formaction="<%= adminUrl('/pages/preview') %>" formtarget="pagePreview" data-page-preview-submit>Обновить preview</button>
+        <% if (selected) { %><a class="ghost" href="//<%= selected.subdomain %>.<%= appSettings.baseDomain %>" target="_blank" rel="noopener">Открыть</a><% } %>
+      </div>
+    </div>
+
+    <aside class="builder-preview page-preview device-desktop">
+      <div class="preview-head">
+        <div><strong>Preview</strong><span class="muted">черновик без автооткрытия</span></div>
+        <div class="preview-controls">
+          <div class="device-tabs" aria-label="Размер preview">
+            <button class="device-tab active" type="button" data-preview-device="desktop">ПК</button>
+            <button class="device-tab" type="button" data-preview-device="mobile">Телефон</button>
+          </div>
+          <label class="check auto-preview"><input type="checkbox" data-page-auto-preview checked> Авто</label>
+          <button class="ghost small" type="submit" formaction="<%= adminUrl('/pages/preview') %>" formtarget="pagePreview" data-page-preview-submit>Обновить</button>
+        </div>
+      </div>
+      <iframe name="pagePreview" id="pagePreview" title="Предпросмотр страницы входа" srcdoc="<div style='font:16px system-ui;color:#aeb8dd;background:#070814;height:100vh;display:grid;place-items:center;text-align:center'>Preview загрузится автоматически</div>"></iframe>
+    </aside>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Страницы входа</h2>
+  <% if (!pages.length) { %>
+    <p class="muted">Пока страниц нет.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Адрес</th><th>Авто</th><th>Карточки</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+        <% pages.forEach(page => { %>
+          <tr>
+            <td><code><%= page.subdomain %>.<%= appSettings.baseDomain %></code><br><span class="muted"><%= page.title %></span></td>
+            <td><%= page.auto_open_enabled ? `${page.auto_open_referral_code}${page.auto_open_button_code ? '/' + page.auto_open_button_code : ''}` : '—' %></td>
+            <td><%= page.show_links ? 'Да' : 'Нет' %></td>
+            <td><%= page.enabled ? 'Включена' : 'Выключена' %></td>
+            <td class="row-actions">
+              <a class="ghost" href="<%= adminUrl('/pages') %>?id=<%= page.id %>">Править</a>
+              <form method="post" action="<%= adminUrl('/pages/delete') %>" onsubmit="return confirm('Удалить страницу?')">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="id" value="<%= page.id %>">
+                <button class="danger small">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,107 @@
+<%- include('partials/header') %>
+<section class="panel add-link-panel">
+  <details>
+    <summary class="add-link-summary"><span>+ Добавить ссылку</span><small>карточка, кнопки, порядок</small></summary>
+    <p class="muted-note">Можно добавить несколько кнопок внутри одной карточки: обычную ссылку и глубокую ссылку в приложение.</p>
+    <form method="post" action="<%= adminUrl('/referrals/save') %>" class="grid-form" data-referral-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Код<input name="code" placeholder="capybaravpn" required></label>
+    <label>Название<input name="title" placeholder="Capybara VPN" required></label>
+    <label>Бейдж<input name="badge" placeholder="VPN"></label>
+    <label>Кнопка по умолчанию<input name="button_text" value="Открыть"></label>
+    <label class="wide">URL по умолчанию<input name="url" placeholder="https://t.me/..." required></label>
+    <label>Sort<input name="sort_order" type="number" value="100"></label>
+    <label class="check"><input name="enabled" type="checkbox" checked> Включено</label>
+    <label class="wide">Описание<textarea name="description" rows="3"></textarea></label>
+
+    <div class="wide button-builder" data-button-builder>
+      <div class="builder-headline">
+        <div>
+          <strong>Кнопки</strong>
+          <span>Если пусто — покажется кнопка по умолчанию.</span>
+        </div>
+        <button class="ghost compact-btn" type="button" data-add-ref-button>+ Кнопка</button>
+      </div>
+      <div class="button-rows" data-button-rows></div>
+    </div>
+
+    <button class="primary">Добавить</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel links-admin-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Ссылки</h2>
+      <p class="muted">Редактируй карточки, кнопки и порядок отображения.</p>
+    </div>
+  </div>
+  <div class="cards-list referrals-list">
+    <% links.forEach(link => { %>
+      <article class="edit-card referral-edit-card">
+        <form method="post" action="<%= adminUrl('/referrals/save') %>" class="grid-form compact" data-referral-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="id" value="<%= link.id %>">
+          <label>Код<input name="code" value="<%= link.code %>" required></label>
+          <label>Название<input name="title" value="<%= link.title %>" required></label>
+          <label>Бейдж<input name="badge" value="<%= link.badge %>"></label>
+          <label>Кнопка по умолчанию<input name="button_text" value="<%= link.button_text %>"></label>
+          <label class="wide">URL по умолчанию<input name="url" value="<%= link.url %>" required></label>
+          <label>Sort<input name="sort_order" type="number" value="<%= link.sort_order %>"></label>
+          <label class="check"><input name="enabled" type="checkbox" <%= link.enabled ? 'checked' : '' %>> Включено</label>
+          <label>Clicks<input readonly value="<%= link.clicks %>"></label>
+          <label class="wide">Описание<textarea name="description" rows="3"><%= link.description %></textarea></label>
+
+          <div class="wide button-builder" data-button-builder>
+            <div class="builder-headline">
+              <div>
+                <strong>Кнопки</strong>
+                <span>Например: браузер и Telegram-приложение.</span>
+              </div>
+              <button class="ghost compact-btn" type="button" data-add-ref-button>+ Кнопка</button>
+            </div>
+            <div class="button-rows" data-button-rows>
+              <% (link.buttons || []).forEach((button, idx) => { %>
+                <div class="button-row" data-button-row>
+                  <input type="hidden" name="buttons[<%= button.id %>][id]" value="<%= button.id %>">
+                  <label>Код<input name="buttons[<%= button.id %>][code]" value="<%= button.code %>" placeholder="web" required></label>
+                  <label>Текст<input name="buttons[<%= button.id %>][label]" value="<%= button.label %>" placeholder="Открыть" required></label>
+                  <label class="button-url">URL<input name="buttons[<%= button.id %>][url]" value="<%= button.url %>" placeholder="https://t.me/..." required></label>
+                  <label>Sort<input name="buttons[<%= button.id %>][sort_order]" type="number" value="<%= button.sort_order %>"></label>
+                  <label>Clicks<input readonly value="<%= button.clicks %>"></label>
+                  <label class="check mini-check"><input name="buttons[<%= button.id %>][enabled]" type="checkbox" value="1" <%= button.enabled ? 'checked' : '' %>> On</label>
+                  <label class="check mini-check delete-check"><input name="buttons[<%= button.id %>][delete]" type="checkbox" value="1"> Удалить</label>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="actions">
+            <a class="ghost" target="_blank" href="/go/<%= link.code %>">Тест запасной</a>
+            <% (link.buttons || []).slice(0, 2).forEach(button => { %>
+              <a class="ghost" target="_blank" href="/go/<%= link.code %>/<%= button.code %>">Тест: <%= button.label %></a>
+            <% }) %>
+            <button class="primary">Сохранить</button>
+          </div>
+        </form>
+        <form method="post" action="<%= adminUrl('/referrals/delete') %>" onsubmit="return confirm('Удалить ссылку?')">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="id" value="<%= link.id %>">
+          <button class="danger">Удалить карточку</button>
+        </form>
+      </article>
+    <% }) %>
+  </div>
+</section>
+<template id="refButtonTemplate">
+  <div class="button-row" data-button-row>
+    <label>Код<input data-field="code" placeholder="app" required></label>
+    <label>Текст<input data-field="label" placeholder="Открыть Telegram" required></label>
+    <label class="button-url">URL<input data-field="url" placeholder="tg://resolve?domain=..." required></label>
+    <label>Sort<input data-field="sort_order" type="number" value="100"></label>
+    <label class="check mini-check"><input data-field="enabled" type="checkbox" value="1" checked> On</label>
+    <button type="button" class="danger compact-btn" data-remove-new-button>Убрать</button>
+  </div>
+</template>
+<%- include('partials/footer') %>

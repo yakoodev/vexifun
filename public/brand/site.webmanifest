@@ -1,0 +1,19 @@
+{
+  "name": "VexiFun",
+  "short_name": "VexiFun",
+  "icons": [
+    {
+      "src": "/brand-assets/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand-assets/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#070814",
+  "background_color": "#070814",
+  "display": "standalone"
+}

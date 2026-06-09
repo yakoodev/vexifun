@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<section class="panel">
+  <h2>Основные настройки</h2>
+  <form method="post" action="<%= adminUrl('/settings/app') %>" class="grid-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Бренд / логотип<input name="name" value="<%= appSettings.name %>" required placeholder="VexiFun или vexifun.fun"></label>
+    <label>Основной домен<input name="base_domain" value="<%= appSettings.baseDomain %>" required placeholder="vexifun.fun"></label>
+    <label class="wide">Footer<input name="footer" value="<%= appSettings.footer || '' %>"></label>
+    <label class="check premium-check wide"><input name="sync_homepage_brand" type="checkbox" checked> Применить бренд к главной странице и SEO</label>
+    <label class="check premium-check wide"><input name="sync_pages_brand" type="checkbox" checked> Заменить старый бренд в title страниц входа</label>
+    <p class="muted wide">Это меняет брендинг без правки кода. DNS, Nginx и SSL для нового домена всё равно нужно отдельно настроить в разделе Nginx / SSL.</p>
+    <button class="primary">Сохранить</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Сменить пароль</h2>
+  <form method="post" action="<%= adminUrl('/settings/password') %>" class="grid-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="wide">Новый пароль<input name="password" type="password" minlength="10" required></label>
+    <button class="primary">Обновить пароль</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

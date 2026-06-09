@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/brand-assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/brand-assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#070814">
+  <title><%= title %> · Admin</title>
+  <link rel="stylesheet" href="<%= adminUrl('/assets/admin.css') %>">
+  <script src="<%= adminUrl('/assets/admin.js') %>" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">Vexi<span>Fun</span></div>
+      <nav>
+        <a href="<%= adminUrl() %>">Панель</a>
+        <a href="<%= adminUrl('/homepage') %>">Главная</a>
+        <a href="<%= adminUrl('/referrals') %>">Ссылки</a>
+        <a href="<%= adminUrl('/pages') %>">Страницы</a>
+        <a href="<%= adminUrl('/nginx') %>">Nginx / SSL</a>
+        <a href="<%= adminUrl('/settings') %>">Настройки</a>
+      </nav>
+      <form action="<%= adminUrl('/logout') %>" method="post" class="logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button>Выйти</button>
+      </form>
+    </aside>
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h1><%= title %></h1>
+          <p>Админка сайта ссылок</p>
+        </div>
+      </header>
+      <% if (flash) { %>
+        <div class="flash <%= flash.type %>"><%= flash.message %></div>
+      <% } %>

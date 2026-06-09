@@ -1,0 +1,124 @@
+<%- include('partials/header') %>
+<section class="grid four metrics-grid">
+  <div class="metric"><span>Ссылки</span><strong><%= stats.referrals %></strong><small>карточек всего</small></div>
+  <div class="metric"><span>Страницы</span><strong><%= stats.pages %></strong><small>под отдельные входы</small></div>
+  <div class="metric"><span>Клики</span><strong><%= stats.clicks %></strong><small>переходов по кнопкам</small></div>
+  <div class="metric"><span>Просмотры</span><strong><%= stats.views %></strong><small>открытий страниц</small></div>
+</section>
+
+<section class="panel analytics-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Динамика за 14 дней</h2>
+      <p class="muted">Просмотры и клики по дням.</p>
+    </div>
+    <div class="chart-legend">
+      <span><i class="legend-view"></i>Просмотры</span>
+      <span><i class="legend-click"></i>Клики</span>
+    </div>
+  </div>
+  <% const daily = analytics.daily || []; const maxDaily = Math.max(1, ...daily.map(d => Math.max(d.views, d.clicks))); %>
+  <div class="bar-chart" aria-label="График просмотров и кликов">
+    <% daily.forEach(d => { %>
+      <div class="bar-day" title="<%= d.day %>: просмотры <%= d.views %>, клики <%= d.clicks %>">
+        <div class="bar-stack">
+          <span class="bar view" style="height:<%= Math.max(4, Math.round((d.views / maxDaily) * 100)) %>%"></span>
+          <span class="bar click" style="height:<%= Math.max(4, Math.round((d.clicks / maxDaily) * 100)) %>%"></span>
+        </div>
+        <small><%= d.label %></small>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel">
+    <h2>Топ ссылок</h2>
+    <% const topLinks = analytics.topLinks || []; const maxLinkClicks = Math.max(1, ...topLinks.map(item => item.clicks || 0)); %>
+    <% if (!topLinks.length) { %>
+      <p class="muted">Пока ссылок нет.</p>
+    <% } else { %>
+      <div class="rank-list">
+        <% topLinks.forEach((item, idx) => { %>
+          <div class="rank-row">
+            <span class="rank-index"><%= idx + 1 %></span>
+            <div class="rank-main">
+              <strong><%= item.title %></strong>
+              <small><code><%= item.code %></code></small>
+              <i style="width:<%= Math.max(3, Math.round(((item.clicks || 0) / maxLinkClicks) * 100)) %>%"></i>
+            </div>
+            <b><%= item.clicks || 0 %></b>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="panel">
+    <h2>Топ кнопок</h2>
+    <% const topButtons = analytics.topButtons || []; const maxButtonClicks = Math.max(1, ...topButtons.map(item => item.clicks || 0)); %>
+    <% if (!topButtons.length) { %>
+      <p class="muted">Пока кнопок нет.</p>
+    <% } else { %>
+      <div class="rank-list">
+        <% topButtons.forEach((item, idx) => { %>
+          <div class="rank-row">
+            <span class="rank-index"><%= idx + 1 %></span>
+            <div class="rank-main">
+              <strong><%= item.label %></strong>
+              <small><%= item.link_title %> · <code><%= item.button_code %></code></small>
+              <i style="width:<%= Math.max(3, Math.round(((item.clicks || 0) / maxButtonClicks) * 100)) %>%"></i>
+            </div>
+            <b><%= item.clicks || 0 %></b>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="dashboard-grid wide-left">
+  <div class="panel">
+    <h2>Последние клики</h2>
+    <% if (!recentClicks.length) { %>
+      <p class="muted">Пока кликов нет.</p>
+    <% } else { %>
+      <table>
+        <thead><tr><th>Ссылка</th><th>Кнопка</th><th>Host</th><th>IP</th><th>Дата</th></tr></thead>
+        <tbody>
+          <% recentClicks.forEach(c => { %>
+            <tr>
+              <td><strong><%= c.link_title || c.code %></strong><br><code><%= c.code %></code></td>
+              <td><%= c.button_code || '—' %></td>
+              <td><%= c.host || '—' %></td>
+              <td><%= c.ip || '—' %></td>
+              <td><%= c.created_at %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <div class="panel">
+    <h2>Страницы</h2>
+    <% const routes = analytics.routeViews || []; const maxRouteViews = Math.max(1, ...routes.map(item => item.views || 0)); %>
+    <% if (!routes.length) { %>
+      <p class="muted">Пока просмотров нет.</p>
+    <% } else { %>
+      <div class="rank-list compact-ranks">
+        <% routes.forEach((item, idx) => { %>
+          <div class="rank-row">
+            <span class="rank-index"><%= idx + 1 %></span>
+            <div class="rank-main">
+              <strong><%= item.route %></strong>
+              <i style="width:<%= Math.max(3, Math.round(((item.views || 0) / maxRouteViews) * 100)) %>%"></i>
+            </div>
+            <b><%= item.views || 0 %></b>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

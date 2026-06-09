@@ -1,0 +1,202 @@
+<%- include('partials/header') %>
+<section class="panel page-builder-panel">
+  <div class="panel-head builder-head">
+    <div>
+      <h2>Главная</h2>
+      <p class="muted">Слева настройки, справа живой preview. Код спрятан в отдельной вкладке.</p>
+    </div>
+    <div class="actions">
+      <a class="ghost" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+      <form method="post" action="<%= adminUrl('/homepage/preset') %>" onsubmit="return confirm('Заменить текущую главную красивым preset?')">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="ghost" type="submit">Вернуть красивый preset</button>
+      </form>
+    </div>
+  </div>
+
+  <form id="homepageForm" method="post" action="<%= adminUrl('/homepage') %>" class="builder-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" id="homepageMode" name="homepage_mode" value="visual">
+
+    <div class="builder-editor">
+      <div class="editor-toolbar visual-toolbar">
+        <div class="tabbar" role="tablist" aria-label="Редактор главной">
+          <button type="button" class="tab-btn active" data-editor-tab="visual">Визуально</button>
+          <button type="button" class="tab-btn" data-editor-tab="code">Код</button>
+          <button type="button" class="tab-btn" data-editor-tab="seo">SEO</button>
+        </div>
+        <div class="editor-actions">
+          <button type="button" class="ghost small" data-toggle-preview>Шире preview</button>
+        </div>
+      </div>
+
+      <div class="editor-status" id="editorStatus">Готово</div>
+
+      <div class="editor-pane active" data-editor-pane="visual">
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">1</span>
+            <div><h3>Первый экран</h3><p class="muted">То, что человек видит сразу.</p></div>
+          </div>
+          <label>Маленькая надпись над названием
+            <input name="hero_label" value="<%= visual.heroLabel %>" placeholder="можно оставить пустым">
+          </label>
+          <label>Большое название
+            <input name="hero_title" value="<%= visual.heroTitle %>" placeholder="VexiFun" required>
+          </label>
+          <label>Описание
+            <textarea name="hero_subtitle" rows="3" placeholder="можно оставить пустым"><%= visual.heroSubtitle %></textarea>
+          </label>
+          <div class="grid-form compact two-cols">
+            <label>Текст кнопки
+              <input name="hero_cta_text" value="<%= visual.heroCtaText %>" placeholder="Смотреть ссылки">
+            </label>
+            <label>Куда ведёт кнопка
+              <input name="hero_cta_url" value="<%= visual.heroCtaUrl %>" placeholder="#links">
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">2</span>
+            <div><h3>Блок ссылок</h3><p class="muted">Карточки берутся из раздела «Ссылки».</p></div>
+          </div>
+          <label>Заголовок блока
+            <input name="links_title" value="<%= visual.linksTitle %>" placeholder="можно оставить пустым">
+          </label>
+          <label>Подзаголовок
+            <textarea name="links_subtitle" rows="2" placeholder="можно оставить пустым"><%= visual.linksSubtitle %></textarea>
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">3</span>
+            <div><h3>Внешний вид</h3><p class="muted">Быстрая настройка цветов и скругления.</p></div>
+          </div>
+          <div class="color-grid">
+            <label>Фон<input name="theme_bg" type="color" value="<%= visual.bg %>"></label>
+            <label>Текст<input name="theme_text" type="color" value="<%= visual.text %>"></label>
+            <label>Второй текст<input name="theme_muted" type="color" value="<%= visual.muted %>"></label>
+            <label>Акцент<input name="theme_accent" type="color" value="<%= visual.accent %>"></label>
+            <label>Акцент 2<input name="theme_accent2" type="color" value="<%= visual.accent2 %>"></label>
+            <label>Тёплый свет<input name="theme_warm" type="color" value="<%= visual.warm %>"></label>
+          </div>
+          <label>Скругление карточек
+            <input name="theme_radius" value="<%= visual.radius %>" placeholder="30px">
+          </label>
+          <input type="hidden" name="theme_bg_image" value="<%= homepage.theme && homepage.theme.backgroundImage ? homepage.theme.backgroundImage : '' %>">
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">Aa</span>
+            <div><h3>Текст и отступы</h3><p class="muted">Раздвинь буквы, если крупный заголовок выглядит слипшимся.</p></div>
+          </div>
+          <div class="grid-form compact two-cols">
+            <label>Размер большого названия
+              <input name="theme_hero_title_size" value="<%= visual.heroTitleSize %>" placeholder="clamp(74px, 14.5vw, 176px)">
+            </label>
+            <label>Размер на телефоне
+              <input name="theme_hero_title_size_mobile" value="<%= visual.heroTitleSizeMobile %>" placeholder="clamp(62px, 21vw, 106px)">
+            </label>
+          </div>
+          <div class="grid-form compact two-cols">
+            <label>Отступ букв в названии
+              <input name="theme_hero_title_spacing" value="<%= visual.heroTitleSpacing %>" placeholder="-.045em">
+            </label>
+            <label>Отступ букв на телефоне
+              <input name="theme_hero_title_spacing_mobile" value="<%= visual.heroTitleSpacingMobile %>" placeholder="-.035em">
+            </label>
+          </div>
+          <div class="grid-form compact two-cols">
+            <label>Отступ букв в больших заголовках
+              <input name="theme_heading_spacing" value="<%= visual.headingSpacing %>" placeholder="-.028em">
+            </label>
+            <label>Отступ букв в карточках
+              <input name="theme_card_title_spacing" value="<%= visual.cardTitleSpacing %>" placeholder="-.012em">
+            </label>
+          </div>
+          <div class="grid-form compact two-cols">
+            <label>Максимальная ширина первого экрана
+              <input name="theme_hero_max_width" value="<%= visual.heroMaxWidth %>" placeholder="980px">
+            </label>
+            <label class="check premium-check"><input name="theme_premium_scroll_down" type="checkbox" <%= visual.premiumScrollDown ? 'checked' : '' %>> Премиум-скролл до ссылок на ПК</label>
+          </div>
+          <p class="muted tiny-hint">Чем ближе к <code>0em</code>, тем шире буквы. Для нового SVG-логотипа обычно лучше <code>-.018em</code> или ближе к <code>0em</code>.</p>
+        </div>
+
+        <details class="soft-details" <%= visual.extraHtmlEnabled ? 'open' : '' %>>
+          <summary>Дополнительный HTML-блок внизу</summary>
+          <label class="check"><input name="extra_html_enabled" type="checkbox" <%= visual.extraHtmlEnabled ? 'checked' : '' %>> Показывать блок</label>
+          <label>HTML
+            <textarea name="extra_html" rows="7" spellcheck="false" class="mono mini-code-area" placeholder="<section>...</section>"><%= visual.extraHtml %></textarea>
+          </label>
+        </details>
+      </div>
+
+      <div class="editor-pane" data-editor-pane="code">
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">{ }</span>
+            <div><h3>Расширенный режим</h3><p class="muted">Для полного контроля: структура секций, CSS и JS.</p></div>
+          </div>
+          <div class="editor-actions code-actions">
+            <button type="button" class="ghost small" data-sync-json>Обновить JSON из формы</button>
+            <button type="button" class="ghost small" data-format-json>Формат JSON</button>
+            <button type="button" class="ghost small" data-copy-active>Копировать активное</button>
+          </div>
+          <label>Layout JSON
+            <textarea id="homepageJson" name="homepage_json" rows="20" spellcheck="false" class="mono code-area"><%= homepageJson %></textarea>
+          </label>
+          <label>Custom CSS
+            <textarea id="customCss" name="custom_css" rows="12" spellcheck="false" class="mono code-area small-code"><%= customCss %></textarea>
+          </label>
+          <label>Custom JS
+            <textarea id="customJs" name="custom_js" rows="8" spellcheck="false" class="mono code-area small-code"><%= customJs %></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="editor-pane" data-editor-pane="seo">
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="step-dot">SEO</span>
+            <div><h3>Заголовок в Google</h3><p class="muted">Коротко и без переспама.</p></div>
+          </div>
+          <label>Title
+            <input name="meta_title" value="<%= visual.metaTitle %>" placeholder="VexiFun — подборка ссылок">
+          </label>
+          <label>Description
+            <textarea name="meta_description" rows="4" placeholder="Аккуратная страница с полезными ссылками и быстрыми переходами."><%= visual.metaDescription %></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions sticky-actions">
+        <button class="primary" type="submit">Сохранить</button>
+        <button class="ghost" type="submit" formaction="<%= adminUrl('/homepage/preview') %>" formtarget="homepagePreview" data-preview-submit>Обновить preview</button>
+      </div>
+    </div>
+
+    <aside class="builder-preview device-desktop">
+      <div class="preview-head">
+        <div>
+          <strong>Preview</strong>
+          <span class="muted">черновик перед сохранением</span>
+        </div>
+        <div class="preview-controls">
+          <div class="device-tabs" aria-label="Размер preview">
+            <button class="device-tab active" type="button" data-preview-device="desktop">ПК</button>
+            <button class="device-tab" type="button" data-preview-device="mobile">Телефон</button>
+          </div>
+          <label class="check auto-preview"><input type="checkbox" data-auto-preview checked> Авто</label>
+          <button class="ghost small" type="submit" formaction="<%= adminUrl('/homepage/preview') %>" formtarget="homepagePreview" data-preview-submit>Обновить</button>
+        </div>
+      </div>
+      <iframe name="homepagePreview" id="homepagePreview" title="Предпросмотр главной" src="/" loading="lazy"></iframe>
+    </aside>
+  </form>
+</section>
+<%- include('partials/footer') %>
